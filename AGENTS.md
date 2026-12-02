@@ -11,7 +11,7 @@ High-level summary
   `CrudRepository`) DAOs in `dao` and entity models in `model` with DTO conversions in `dto`.
 
 Key files and directories
-- `build.gradle.kts` & `gradle.properties` — Kotlin/Gradle build, Quarkus 4 (`4.0.1`), Kotlin `2.4.10`, Java 21 toolchain, and `kapt` for Hibernate's annotation processor.
+- `build.gradle.kts` & `gradle.properties` — Kotlin/Gradle build, Quarkus 4 (`4.0.1`), Kotlin `2.4.10`, Java 25 toolchain, and `kapt` for Hibernate's annotation processor.
 - `src/main/resources/application.yaml` — central runtime configuration (datasource, Hibernate `data.sql` init script, logging, Scalar/OpenAPI, native settings).
 - `src/main/kotlin/net/littlelite/smartquark/` — main code
   - `service/` — application service layer (transactional boundaries live here, see `PersonService.kt`).
@@ -41,14 +41,14 @@ Build / run / debug workflows (concrete commands)
   - gradle quarkusBuild
   - docker build -f src/main/docker/Dockerfile.jvm -t smartquark .
   - docker run -p 8080:8080 smartquark
-- Native image (requires GraalVM Java 17+ and native-image):
+- Native image (requires GraalVM Java 25 and native-image):
   - Set GRAALVM_HOME and install native-image (see README.md).
   - ./build-native.sh or `./build-native` (project has helper scripts). Use `run-native-example.sh` to run.
 - Tests: standard Gradle test tasks (uses Quarkus JUnit5)
   - ./gradlew test
 
 Project-specific conventions and gotchas for agents
-- Kotlin/Quarkus versions: build uses Quarkus 4.0.x (`4.0.1`), Kotlin 2.4.x (`2.4.10`), and Java 21 toolchain — when editing Gradle/Kotlin code match versions in `build.gradle.kts` and `gradle.properties`.
+- Kotlin/Quarkus versions: build uses Quarkus 4.0.x (`4.0.1`), Kotlin 2.4.x (`2.4.10`), and Java 25 toolchain — when editing Gradle/Kotlin code match versions in `build.gradle.kts` and `gradle.properties`.
 - Files referenced by config: application.yaml sets `quarkus.native.native-image-xmx: 4g` — native builds expect >=4g memory.
 - Docker files expect Quarkus output layout under `build/quarkus-app` (Dockerfile.jvm copies that exact layout).
 - Logging: `application.yaml` sets console log formatter; tests run with a specific log manager system property (see `build.gradle.kts` tasks.withType<Test>`).

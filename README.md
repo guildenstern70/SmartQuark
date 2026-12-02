@@ -8,7 +8,7 @@ Looking for the Java version? Check out the [Java Edition](https://github.com/gu
 
 ### Tech Stack
 
-- **Quarkus 4** (`4.0.1`) with **Kotlin 2.4** and **Java 21**
+- **Quarkus 4** (`4.0.1`) with **Kotlin 2.4** and **Java 25**
 - **Quarkus Data** (`quarkus-data-hibernate` / Jakarta Data repositories with Hibernate ORM and `hibernate-processor`)
 - **Quarkus REST** & **Jackson** (`jackson-module-kotlin`)
 - **SmallRye GraphQL** with GraphiQL UI (`/q/graphql-ui/`)
@@ -49,11 +49,11 @@ It produces the `smartquark-[version]-runner.jar` file in the `build` directory.
 It is recommended to create an external Postgres database and specify its coordinates as 
 environment variables, as shown in 'run-native-example.sh' script. 
 
-First, download and install GraalVM CE Java 21.
+First, download and install GraalVM CE Java 25.
 
 Install native extensions
 
-    cd /Library/Java/JavaVirtualMachines/graalvm-21.jdk/Contents/Home/bin
+    cd /Library/Java/JavaVirtualMachines/graalvm-25.jdk/Contents/Home/bin
     ./gu install native-image
 
 Now, you can create a native executable using: `./build-native`.

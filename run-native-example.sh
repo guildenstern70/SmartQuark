@@ -17,7 +17,7 @@ export QUARKUS_DEVSERVICES_ENABLED=false
 export QUARKUS_PACKAGE_JAR_ENABLED=false
 export QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY='drop-and-create'
 export QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT='import.sql'
-export GRAALVM_HOME=/Library/Java/JavaVirtualMachines/graalvm-21.jdk/Contents/Home
+export GRAALVM_HOME=/Library/Java/JavaVirtualMachines/graalvm-25.jdk/Contents/Home
 export JAVA_HOME=${GRAALVM_HOME}
 ./build/smartquark-0.9.4-runner
 
