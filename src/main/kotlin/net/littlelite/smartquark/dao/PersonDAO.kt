@@ -7,25 +7,31 @@
 
 package net.littlelite.smartquark.dao
 
-import io.quarkus.hibernate.orm.panache.kotlin.PanacheRepositoryBase
-import jakarta.enterprise.context.ApplicationScoped
+import jakarta.data.repository.CrudRepository
+import jakarta.data.repository.Find
+import jakarta.data.repository.Query
+import jakarta.data.repository.Repository
 import net.littlelite.smartquark.model.Person
+import java.util.Optional
 
-@ApplicationScoped
-class PersonDAO : PanacheRepositoryBase<Person, Int>
+@Repository
+interface PersonDAO : CrudRepository<Person, Int>
 {
+    @Query("SELECT DISTINCT p FROM Person p LEFT JOIN FETCH p.phoneNumbers")
+    fun findAllWithPhones(): List<Person>
+
+    @Query("SELECT p FROM Person p LEFT JOIN FETCH p.phoneNumbers WHERE p.id = :id")
+    fun findByIdWithPhones(id: Int): Optional<Person>
+
+    @Find
     fun findByName(name: String): List<Person>
-    {
-        return list("name", name)
-    }
 
-    fun findbySurname(surname: String): List<Person>
-    {
-        return list("surname", surname)
-    }
+    @Find
+    fun findBySurname(surname: String): List<Person>
 
-    fun findByAge(ageMin: Int, ageMax:Int): List<Person>
-    {
-        return find("age <= ?1 and age >= ?2", ageMax, ageMin).list()
-    }
+    @Query("SELECT DISTINCT p FROM Person p LEFT JOIN FETCH p.phoneNumbers WHERE p.age <= :ageMax AND p.age >= :ageMin")
+    fun findByAge(ageMin: Int, ageMax: Int): List<Person>
+
+    @Query("SELECT COUNT(p) FROM Person p")
+    fun countAll(): Long
 }

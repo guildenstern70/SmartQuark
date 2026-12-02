@@ -3,26 +3,27 @@
 Purpose: short, actionable notes for an AI to be productive in the SmartQuark codebase.
 
 High-level summary
-- SmartQuark is a Kotlin + Quarkus template application (microservice-style) using Quarkus extensions
-  for REST/GraphQL (smallrye-graphql), Hibernate ORM with Panache, and YAML configuration.
-- Main runtime entry: `src/main/kotlin/net/littlelite/smartquark/Main.kt` (annotated @QuarkusMain).
-- Business logic sits in `service` (e.g. `PersonService.kt`). Persistence uses Panache DAOs in `dao` and
-  entity models in `model` with DTO conversions in `dto`.
+- SmartQuark is a Kotlin + Quarkus 4 template application (microservice-style) using Quarkus extensions
+  for REST (`quarkus-rest`), GraphQL (`quarkus-smallrye-graphql`), Quarkus Data (`quarkus-data-hibernate` /
+  Jakarta Data repositories with Hibernate ORM), OpenAPI with Scalar UI, Qute templates, and YAML configuration.
+- Main runtime entry: `src/main/kotlin/net/littlelite/smartquark/Main.kt` (annotated `@QuarkusMain`).
+- Business logic sits in `service` (e.g. `PersonService.kt`). Persistence uses Quarkus Data (Jakarta Data
+  `CrudRepository`) DAOs in `dao` and entity models in `model` with DTO conversions in `dto`.
 
 Key files and directories
-- `build.gradle.kts` — Kotlin/Gradle build, Quarkus plugin, Kotlin 2.x, Java 21 toolchain.
-- `src/main/resources/application.yaml` — central runtime configuration (datasource, logging, quarkus features).
+- `build.gradle.kts` & `gradle.properties` — Kotlin/Gradle build, Quarkus 4 (`4.0.1`), Kotlin `2.4.10`, Java 21 toolchain, and `kapt` for Hibernate's annotation processor.
+- `src/main/resources/application.yaml` — central runtime configuration (datasource, Hibernate `data.sql` init script, logging, Scalar/OpenAPI, native settings).
 - `src/main/kotlin/net/littlelite/smartquark/` — main code
   - `service/` — application service layer (transactional boundaries live here, see `PersonService.kt`).
   - `graphql/` — GraphQL resources exposing queries (`PersonResource.kt`, `PhoneResource.kt`).
-  - `dao/`, `model/`, `dto/` — standard persistence / mapping pattern.
-  - `controller/` — web controllers (e.g. `HomeController.kt` serves OpenAPI UI and home page).
+  - `dao/`, `model/`, `dto/` — Quarkus Data / Jakarta Data repository interfaces (`CrudRepository`, `@Repository`, `@Find`, `@Query`), JPA entities, and DTO mappings.
+  - `controller/` — web controllers (`web/WebController.kt` serves the home page, `web/ScalarController.kt` serves the Scalar OpenAPI UI at `/scalar`, and `rest/` controllers expose REST endpoints).
 - `src/main/docker/Dockerfile.jvm` and `Dockerfile.native` — container packaging conventions.
 - `build-native.sh`, `build-docker-native-example.sh`, `run-native-example.sh` — helper scripts for native build/run.
 
 Big-picture architecture & patterns (what to infer from code)
-- Layering: controller/resource (GraphQL) -> service (transactional, validation) -> DAO -> entity model.
-  Example: GraphQL query `allPersons` calls `PersonService.getAllPersons()` -> `PersonDAO.listAll()`.
+- Layering: controller/resource (REST or GraphQL) -> service (transactional, validation) -> Quarkus Data DAO (`CrudRepository`) -> entity model.
+  Example: GraphQL query `allPersons` calls `PersonService.getAllPersons()` -> `PersonDAO.findAllWithPhones()`.
 - Transactions: service methods annotated with `@Transactional` (see `PersonService.patchPerson`, `putPerson`).
   Mutation/update logic is implemented in the service layer; DAOs are used for retrieval/persistence.
 - DTO usage: DTOs provide mapping to/from entities (see `PersonDTO.fromPerson` and `toPerson`). Services accept/return DTOs.
@@ -47,7 +48,7 @@ Build / run / debug workflows (concrete commands)
   - ./gradlew test
 
 Project-specific conventions and gotchas for agents
-- Kotlin/Quarkus versions: build uses Kotlin 2.x and Java 21 toolchain — when editing Gradle/Kotlin code match versions in `build.gradle.kts`.
+- Kotlin/Quarkus versions: build uses Quarkus 4.0.x (`4.0.1`), Kotlin 2.4.x (`2.4.10`), and Java 21 toolchain — when editing Gradle/Kotlin code match versions in `build.gradle.kts` and `gradle.properties`.
 - Files referenced by config: application.yaml sets `quarkus.native.native-image-xmx: 4g` — native builds expect >=4g memory.
 - Docker files expect Quarkus output layout under `build/quarkus-app` (Dockerfile.jvm copies that exact layout).
 - Logging: `application.yaml` sets console log formatter; tests run with a specific log manager system property (see `build.gradle.kts` tasks.withType<Test>`).
@@ -56,10 +57,14 @@ Project-specific conventions and gotchas for agents
 
 Integration points & external dependencies
 - Quarkus extensions (declared in `build.gradle.kts`) — primary integrations:
-  - quarkus-hibernate-orm-panache-kotlin (Panache entities/DAOs)
-  - quarkus-jdbc-postgresql and quarkus-jdbc-h2 (runtime/test DB)
-  - smallrye-graphql (GraphQL endpoints)
-  - quarkus-smallrye-openapi (OpenAPI/Swagger UI)
+  - `quarkus-data-hibernate` (Quarkus Data / Jakarta Data repositories with Hibernate ORM and `org.hibernate.orm:hibernate-processor` via `kapt`)
+  - `quarkus-jdbc-postgresql` and `quarkus-jdbc-h2` (runtime/test DB)
+  - `quarkus-rest` and `quarkus-rest-jackson` with `tools.jackson.module:jackson-module-kotlin` (REST & JSON)
+  - `quarkus-qute` and `quarkus-rest-qute` (HTML templates for home page and Scalar UI)
+  - `quarkus-smallrye-graphql` (GraphQL endpoints)
+  - `quarkus-smallrye-openapi` (OpenAPI spec, served with Scalar at `/scalar`; Swagger UI is disabled)
+  - `quarkus-hibernate-validator` (Jakarta Bean Validation)
+  - `quarkus-smallrye-health` and `quarkus-micrometer-registry-prometheus` (health checks & metrics)
 - Docker and GraalVM native-image tooling are required for native/container workflows.
 
 Examples of code patterns agents can edit safely

@@ -7,9 +7,9 @@
 
 package net.littlelite.smartquark.dao
 
-import io.quarkus.hibernate.orm.panache.kotlin.PanacheRepositoryBase
-import jakarta.enterprise.context.ApplicationScoped
+import jakarta.data.repository.CrudRepository
+import jakarta.data.repository.Repository
 import net.littlelite.smartquark.model.Phone
 
-@ApplicationScoped
-class PhoneDAO : PanacheRepositoryBase<Phone, Int>
+@Repository
+interface PhoneDAO : CrudRepository<Phone, Int>

@@ -7,6 +7,7 @@
 
 plugins {
     kotlin("jvm") version "2.4.10"
+    kotlin("kapt") version "2.4.10"
     kotlin("plugin.allopen") version "2.4.10"
     kotlin("plugin.noarg") version "2.4.10"
     id("io.quarkus")
@@ -29,18 +30,20 @@ dependencies {
     implementation("io.quarkus:quarkus-agroal")
     implementation("io.quarkus:quarkus-arc")
     implementation("io.quarkus:quarkus-config-yaml")
-    implementation("io.quarkus:quarkus-hibernate-orm-panache-kotlin")
+    implementation("io.quarkus:quarkus-data-hibernate")
+    kapt(enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}"))
+    kapt("org.hibernate.orm:hibernate-processor")
     implementation("io.quarkus:quarkus-jdbc-h2")
     implementation("io.quarkus:quarkus-jdbc-postgresql")
     implementation("io.quarkus:quarkus-kotlin")
     implementation("io.quarkus:quarkus-qute")
-    implementation("io.quarkus:quarkus-resteasy")
-    implementation("io.quarkus:quarkus-resteasy-jackson")
-    implementation("io.quarkus:quarkus-resteasy-qute")
+    implementation("io.quarkus:quarkus-rest")
+    implementation("io.quarkus:quarkus-rest-jackson")
+    implementation("io.quarkus:quarkus-rest-qute")
+    implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("io.quarkus:quarkus-smallrye-health")
     implementation("io.quarkus:quarkus-smallrye-openapi")
     implementation("io.quarkus:quarkus-smallrye-graphql")
-    implementation("io.smallrye:smallrye-graphql-ui-graphiql:2.17.0")
     implementation("io.quarkus:quarkus-hibernate-validator")
     implementation("io.quarkus:quarkus-micrometer-registry-prometheus")
     testImplementation("io.quarkus:quarkus-junit5")
@@ -49,12 +52,8 @@ dependencies {
     testImplementation("io.rest-assured:kotlin-extensions")
 }
 
-configurations.all {
-    resolutionStrategy.force("io.smallrye:smallrye-graphql-ui-graphiql:2.17.0")
-}
-
 group = "net.littlelite.smartquark"
-version = "0.9.4"
+version = "0.9.7"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
@@ -63,6 +62,14 @@ java {
 
 tasks.withType<Test> {
     systemProperty("java.util.logging.manager", "org.jboss.logmanager.LogManager")
+}
+
+tasks.matching { it.name == "kaptGenerateStubsKotlin" }.configureEach {
+    dependsOn(tasks.matching { it.name == "quarkusGenerateCode" || it.name == "quarkusGenerateCodeDev" })
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.add("-Xlint:-removal")
 }
 
 allOpen {

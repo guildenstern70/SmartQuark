@@ -13,28 +13,17 @@ import jakarta.validation.constraints.NotNull
 import net.littlelite.smartquark.model.Person
 
 data class PersonDTO(
-        val id: Int,
+        val id: Int = -1,
         @field:NotBlank
-        val name: String,
+        val name: String = "",
         @field:NotBlank
-        val surname: String,
+        val surname: String = "",
         @field:Min(0)
-        val age: Int,
+        val age: Int = -1,
         @field:NotNull
-        var phones: Set<@jakarta.validation.Valid PhoneDTO>
+        var phones: Set<@jakarta.validation.Valid PhoneDTO> = setOf()
 )
 {
-
-    /**
-     * Empty Constructor for POST action
-     */
-    constructor(): this(
-            -1,
-            "",
-            "",
-            -1,
-            setOf())
-
     fun toPerson(): Person
     {
         val person = Person(this.name, this.surname, this.age)

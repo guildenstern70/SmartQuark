@@ -7,7 +7,7 @@
 
 package net.littlelite.smartquark.dto.error
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import java.io.Serializable
 import java.text.DateFormat
 import java.text.SimpleDateFormat

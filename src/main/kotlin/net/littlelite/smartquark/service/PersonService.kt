@@ -27,16 +27,20 @@ class PersonService(private val personDAO: PersonDAO,
     private val logger: Logger = LoggerFactory.getLogger(PersonService::class.java)
 
     fun getAllPersons() : List<PersonDTO> =
-        this.personDAO.listAll().map { PersonDTO.fromPerson(it) }
+        this.personDAO.findAllWithPhones().map { PersonDTO.fromPerson(it) }
 
     fun getAllPhones(): List<PhoneDTO> =
-        this.phoneDAO.listAll().map { PhoneDTO.fromPhone(it) }
+        this.phoneDAO.findAll().toList().map { PhoneDTO.fromPhone(it) }
 
     @Transactional
     fun addPerson(personDTO: PersonDTO): PersonDTO
     {
-        val person = personDTO.toPerson()
-        this.personDAO.persist(person)
+        val person = this.personDAO.insert(personDTO.toPerson())
+        val phones = person.getPhones().toList()
+        if (phones.isNotEmpty())
+        {
+            this.phoneDAO.insertAll(phones)
+        }
         return PersonDTO.fromPerson(person)
     }
 
@@ -45,7 +49,12 @@ class PersonService(private val personDAO: PersonDAO,
     {
         val person = Person(name, surname, age)
         phones.forEach { person.addPhone(it.toPhone()) }
-        this.personDAO.persist(person)
+        this.personDAO.insert(person)
+        val savedPhones = person.getPhones().toList()
+        if (savedPhones.isNotEmpty())
+        {
+            this.phoneDAO.insertAll(savedPhones)
+        }
         return person  // now with ID
     }
 
@@ -53,7 +62,7 @@ class PersonService(private val personDAO: PersonDAO,
     {
         try
         {
-            return this.personDAO.count()
+            return this.personDAO.countAll()
         }
         catch (_: Exception)
         {
@@ -64,37 +73,56 @@ class PersonService(private val personDAO: PersonDAO,
 
     fun getPerson(id: Int): PersonDTO?
     {
-        val person = this.personDAO.findById(id) ?: return null
+        val person = this.personDAO.findByIdWithPhones(id).orElse(null) ?: return null
         return PersonDTO.fromPerson(person)
     }
 
     fun getPhonesByPersonId(personId: Int): List<PhoneDTO>?
     {
-        val person = this.personDAO.findById(personId) ?: return null
+        val person = this.personDAO.findByIdWithPhones(personId).orElse(null) ?: return null
         return person.getPhones().map { PhoneDTO.fromPhone(it) }
     }
 
     @Transactional
     fun deletePerson(personId: Int): Boolean
     {
-        return this.personDAO.deleteById(personId)
+        val person = this.personDAO.findByIdWithPhones(personId).orElse(null) ?: return false
+        val phones = person.getPhones().toList()
+        if (phones.isNotEmpty())
+        {
+            this.phoneDAO.deleteAll(phones)
+        }
+        this.personDAO.delete(person)
+        return true
     }
 
     @Transactional
     fun patchPerson(personId: Int, patch: PatchPersonDTO): PersonDTO?
     {
-        val person = this.personDAO.findById(personId) ?: return null
+        val person = this.personDAO.findByIdWithPhones(personId).orElse(null) ?: return null
+        val existingPhones = person.getPhones().toList()
         // apply changes (phones replacement included in PatchPersonDTO.applyTo)
         patch.applyTo(person)
-
-        // entity is managed; changes will be flushed at transaction commit
+        this.personDAO.update(person)
+        if (patch.phones != null)
+        {
+            if (existingPhones.isNotEmpty())
+            {
+                this.phoneDAO.deleteAll(existingPhones)
+            }
+            val newPhones = person.getPhones().toList()
+            if (newPhones.isNotEmpty())
+            {
+                this.phoneDAO.insertAll(newPhones)
+            }
+        }
         return PersonDTO.fromPerson(person)
     }
 
     @Transactional
     fun putPerson(personId: Int, personDTO: PersonDTO): PersonDTO?
     {
-        val person = this.personDAO.findById(personId) ?: return null
+        val person = this.personDAO.findByIdWithPhones(personId).orElse(null) ?: return null
 
         // full replace of scalar fields
         person.name = personDTO.name
@@ -104,21 +132,39 @@ class PersonService(private val personDAO: PersonDAO,
         // replace phones completely
         val existing = person.getPhones().toList()
         existing.forEach { person.removePhone(it) }
+        if (existing.isNotEmpty())
+        {
+            this.phoneDAO.deleteAll(existing)
+        }
         personDTO.phones.forEach { person.addPhone(it.toPhone()) }
+        this.personDAO.update(person)
+        val newPhones = person.getPhones().toList()
+        if (newPhones.isNotEmpty())
+        {
+            this.phoneDAO.insertAll(newPhones)
+        }
 
-        // entity is managed; changes will be flushed at transaction commit
         return PersonDTO.fromPerson(person)
     }
 
     @Transactional
     fun replacePhones(personId: Int, phones: List<PhoneDTO>): List<PhoneDTO>?
     {
-        val person = this.personDAO.findById(personId) ?: return null
+        val person = this.personDAO.findByIdWithPhones(personId).orElse(null) ?: return null
 
         // replace phones completely
         val existing = person.getPhones().toList()
         existing.forEach { person.removePhone(it) }
+        if (existing.isNotEmpty())
+        {
+            this.phoneDAO.deleteAll(existing)
+        }
         phones.forEach { person.addPhone(it.toPhone()) }
+        val newPhones = person.getPhones().toList()
+        if (newPhones.isNotEmpty())
+        {
+            this.phoneDAO.insertAll(newPhones)
+        }
 
         // return updated list as DTOs
         return person.getPhones().map { PhoneDTO.fromPhone(it) }

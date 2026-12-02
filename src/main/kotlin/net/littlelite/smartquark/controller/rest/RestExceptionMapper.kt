@@ -23,7 +23,7 @@ class RestExceptionMapper : ExceptionMapper<Throwable>
     {
         logger.error(exc.localizedMessage)
         exc.printStackTrace()
-        val message = exc.message
+        val message = exc.message ?: exc::class.simpleName ?: "Internal server error"
         val errorResponse = InternalErrorDTO(
                 message,
                 "")

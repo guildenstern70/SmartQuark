@@ -3,8 +3,20 @@
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/8b6c1766de094783827f508e9aedf355)](https://www.codacy.com/gh/guildenstern70/SmartQuark/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=guildenstern70/SmartQuark&amp;utm_campaign=Badge_Grade)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A template project featuring Quarkus written in Kotlin.
+A template project featuring **Quarkus 4** and **Quarkus Data** written in **Kotlin**.
 Looking for the Java version? Check out the [Java Edition](https://github.com/guildenstern70/SmartQuarkJava)
+
+### Tech Stack
+
+- **Quarkus 4** (`4.0.1`) with **Kotlin 2.4** and **Java 21**
+- **Quarkus Data** (`quarkus-data-hibernate` / Jakarta Data repositories with Hibernate ORM and `hibernate-processor`)
+- **Quarkus REST** & **Jackson** (`jackson-module-kotlin`)
+- **SmallRye GraphQL** with GraphiQL UI (`/q/graphql-ui/`)
+- **OpenAPI** documented with **Scalar** (`/scalar`)
+- **Qute** server-side HTML templates
+- **Hibernate Validator** for Jakarta Bean Validation
+- **SmallRye Health** & **Micrometer Prometheus** metrics (`/q/health-ui`, `/q/metrics`)
+- **PostgreSQL** (runtime / Quarkus Dev Services) and **H2** (testing)
 
 ![screenshot.png](screenshot.png)
 

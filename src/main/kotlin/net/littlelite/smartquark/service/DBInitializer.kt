@@ -29,22 +29,22 @@ class DBInitializer(private val personService: PersonService,
         {
             logger.info("Populating DB")
 
-            val sqlStream = this::class.java.classLoader.getResourceAsStream("import.sql")
+            val sqlStream = this::class.java.classLoader.getResourceAsStream("data.sql")
             if (sqlStream != null) {
-                logger.info("Found import.sql on classpath, executing script...")
+                logger.info("Found data.sql on classpath, executing script...")
                 try {
                     sqlStream.use { stream ->
                         dataSource.connection.use { conn ->
                             executeSqlScript(conn, stream)
                         }
                     }
-                    logger.info("import.sql executed successfully")
+                    logger.info("data.sql executed successfully")
                     return
                 } catch (ex: Exception) {
-                    logger.error("Failed to execute import.sql, falling back to programmatic population", ex)
+                    logger.error("Failed to execute data.sql, falling back to programmatic population", ex)
                 }
             } else {
-                logger.info("import.sql not found on classpath, using programmatic population")
+                logger.info("data.sql not found on classpath, using programmatic population")
             }
 
             logger.info("Done programmatic population.")

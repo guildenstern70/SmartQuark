@@ -19,11 +19,11 @@ import net.littlelite.smartquark.dto.error.NotFoundDTO
 abstract class BaseRestController
 {
     @Context
-    private val uriInfo: UriInfo? = null
+    protected var uriInfo: UriInfo? = null
 
     protected fun notFound(resourceName: String): Response
     {
-        val path = uriInfo!!.path
+        val path = uriInfo?.path ?: ""
         val message = "$resourceName not found"
         val errorResponse = NotFoundDTO(
                 message,
@@ -36,7 +36,7 @@ abstract class BaseRestController
 
     protected fun badRequest(resourceName: String): Response
     {
-        val path = uriInfo!!.path
+        val path = uriInfo?.path ?: ""
         val message = "$resourceName bad request"
         val errorResponse = BadRequestDTO(
                 message,

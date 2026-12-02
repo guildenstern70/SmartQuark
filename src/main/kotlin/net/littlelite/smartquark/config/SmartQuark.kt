@@ -16,6 +16,6 @@ interface SmartQuark
     @WithDefault("SmartQuark")
     fun name(): String?
 
-    @WithDefault("0.9.4")
+    @WithDefault("0.9.7")
     fun version(): String?
 }
