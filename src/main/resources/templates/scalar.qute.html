@@ -1,0 +1,66 @@
+<!--
+  ~ The SmartQuark Project
+  ~ Copyright (c) Alessio Saltarin, 2021-26
+  ~ This software is licensed under MIT License
+  ~ See LICENSE
+  -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SmartQuark API Reference</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+
+    <!-- Rubik Google Font matching index page -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    {|
+    <style>
+        :root {
+            --scalar-font: 'Rubik', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --scalar-font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        /* Light theme matching SmartQuark index page colors */
+        body,
+        .light-mode {
+            --scalar-color-1: #0b2a66;
+            --scalar-color-2: #222222;
+            --scalar-color-3: #6c757d;
+            --scalar-color-accent: #1f6feb;
+            --scalar-background-1: #ffffff;
+            --scalar-background-2: #f6f9fc;
+            --scalar-background-3: #eef3f9;
+            --scalar-background-accent: rgba(31, 111, 235, 0.08);
+            --scalar-border-color: rgba(31, 111, 235, 0.12);
+            --scalar-button-1: #1f6feb;
+            --scalar-button-1-color: #ffffff;
+            --scalar-button-1-hover: #175ec9;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f6f9fc;
+            font-family: var(--scalar-font);
+            color: #222;
+        }
+    </style>
+    |}
+</head>
+<body class="light-mode">
+    {|
+    <script
+        id="api-reference"
+        data-url="/q/openapi"
+        data-configuration='{"theme":"default","darkMode":false,"forceDarkModeState":"light","withDefaultFonts":false,"showDeveloperTools":"never"}'>
+    </script>
+    |}
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+</body>
+</html>
